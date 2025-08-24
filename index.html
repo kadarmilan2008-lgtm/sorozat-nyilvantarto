@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Sorozatkezelő</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    h1 { color: #333; }
+    input, select, button { margin: 5px; padding: 5px; }
+    .sorozat { border: 1px solid #ccc; padding: 10px; margin: 5px 0; background: #fff; }
+    .cim { font-weight: bold; font-size: 1.1em; }
+  </style>
+</head>
+<body>
+  <h1>Sorozatkezelő 📺</h1>
+
+  <h3>Új sorozat hozzáadása</h3>
+  <input id="cim" placeholder="Cím">
+  <input id="kategoria" placeholder="Kategória (pl. vígjáték)">
+  <input id="platform" placeholder="Platform (pl. Netflix)">
+  <select id="allapot">
+    <option>Nézem</option>
+    <option>Tervezem</option>
+    <option>Befejeztem</option>
+  </select>
+  <br>
+  <input id="evad" type="number" min="1" placeholder="Evad (pl. 2)">
+  <input id="resz" type="number" min="1" placeholder="Rész (pl. 5)">
+  <button onclick="hozzaad()">Hozzáad</button>
+
+  <h3>Sorozatok</h3>
+  <div id="lista"></div>
+
+  <script>
+    let sorozatok = JSON.parse(localStorage.getItem("sorozatok")) || [];
+
+    function mentes() {
+      localStorage.setItem("sorozatok", JSON.stringify(sorozatok));
+    }
+
+    function hozzaad() {
+      const cim = document.getElementById("cim").value;
+      const kategoria = document.getElementById("kategoria").value;
+      const platform = document.getElementById("platform").value;
+      const allapot = document.getElementById("allapot").value;
+      const evad = document.getElementById("evad").value || 1;
+      const resz = document.getElementById("resz").value || 1;
+
+      if (!cim) {
+        alert("Adj meg címet!");
+        return;
+      }
+
+      const s = { cim, kategoria, platform, allapot, evad: parseInt(evad), resz: parseInt(resz) };
+      sorozatok.push(s);
+      mentes();
+      frissit();
+    }
+
+    function kovetkezoResz(index, mennyivel = 1) {
+      sorozatok[index].resz += mennyivel;
+      mentes();
+      frissit();
+    }
+
+    function kovetkezoEvad(index) {
+      sorozatok[index].evad++;
+      sorozatok[index].resz = 1;
+      mentes();
+      frissit();
+    }
+
+    function frissit() {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+      sorozatok.forEach((s, i) => {
+        lista.innerHTML += `
+          <div class="sorozat">
+            <div class="cim">${s.cim}</div>
+            Kategória: ${s.kategoria} | Platform: ${s.platform} | Állapot: ${s.allapot}<br>
+            <strong>Evad:</strong> ${s.evad}, <strong>Rész:</strong> ${s.resz}
+            <br>
+            <button onclick="kovetkezoResz(${i},1)">+1 rész ➡️</button>
+            <button onclick="kovetkezoResz(${i},10)">+10 rész ⏩</button>
+            <button onclick="kovetkezoEvad(${i})">Következő évad ⏭️</button>
+          </div>`;
+      });
+    }
+
+    // oldal betöltéskor frissítjük a listát
+    frissit();
+  </script>
+</body>
+</html>
